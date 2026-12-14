@@ -36,6 +36,7 @@ email-validator==2.1.0
 
 # Background tasks
 celery==5.4.0
+kombu==5.4.2
 redis==5.2.1
 
 # Utilities
