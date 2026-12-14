@@ -148,6 +148,7 @@ export function generateActionPlan(vuln: {
   cvss_score?: number;
   cisa_due_date?: string;
 }): {
+  level: "urgent" | "high" | "medium" | "low";
   priority: string;
   timeline: string;
   steps: string[];
@@ -158,60 +159,64 @@ export function generateActionPlan(vuln: {
 
   if (isExploited || hasCISADeadline) {
     return {
-      priority: "🚨 URGENT - Act Immediately",
+      level: "urgent",
+      priority: "Act immediately",
       timeline: hasCISADeadline
-        ? `CISA requires action by ${new Date(vuln.cisa_due_date!).toLocaleDateString()}`
+        ? `CISA requires action by ${new Date(vuln.cisa_due_date!).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`
         : "Within 24-48 hours",
       steps: [
-        "1. Identify all affected systems in your organization",
-        "2. Check vendor websites for security patches",
-        "3. Test patches in a non-production environment if possible",
-        "4. Deploy patches to production systems immediately",
-        "5. If no patch exists, implement temporary workarounds or isolate affected systems",
-        "6. Monitor systems for signs of compromise",
-        "7. Document all actions taken",
+        "Identify all affected systems in your organization",
+        "Check vendor websites for security patches",
+        "Test patches in a non-production environment if possible",
+        "Deploy patches to production systems immediately",
+        "If no patch exists, implement temporary workarounds or isolate affected systems",
+        "Monitor systems for signs of compromise",
+        "Document all actions taken",
       ],
     };
   }
 
   if (isCritical) {
     return {
-      priority: "⚠️ HIGH PRIORITY",
+      level: "high",
+      priority: "High priority",
       timeline: "Within 1-2 weeks",
       steps: [
-        "1. Inventory affected systems and software versions",
-        "2. Download and review available security patches",
-        "3. Schedule maintenance window for patching",
-        "4. Test patches in development/staging environment",
-        "5. Deploy to production during scheduled maintenance",
-        "6. Verify patches were applied successfully",
-        "7. Update documentation and asset inventory",
+        "Inventory affected systems and software versions",
+        "Download and review available security patches",
+        "Schedule maintenance window for patching",
+        "Test patches in development/staging environment",
+        "Deploy to production during scheduled maintenance",
+        "Verify patches were applied successfully",
+        "Update documentation and asset inventory",
       ],
     };
   }
 
   if (vuln.severity === "HIGH") {
     return {
-      priority: "📋 Medium Priority",
+      level: "medium",
+      priority: "Medium priority",
       timeline: "Within 30 days",
       steps: [
-        "1. Add to your regular patching schedule",
-        "2. Review affected systems and plan updates",
-        "3. Test patches when convenient",
-        "4. Deploy during next maintenance window",
-        "5. Verify successful deployment",
+        "Add to your regular patching schedule",
+        "Review affected systems and plan updates",
+        "Test patches when convenient",
+        "Deploy during next maintenance window",
+        "Verify successful deployment",
       ],
     };
   }
 
   return {
-    priority: "📝 Low Priority",
+    level: "low",
+    priority: "Low priority",
     timeline: "Next regular update cycle (60-90 days)",
     steps: [
-      "1. Include in routine maintenance",
-      "2. Batch with other low-priority updates",
-      "3. Deploy during regular update schedule",
-      "4. Document completion",
+      "Include in routine maintenance",
+      "Batch with other low-priority updates",
+      "Deploy during regular update schedule",
+      "Document completion",
     ],
   };
 }

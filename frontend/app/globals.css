@@ -2,66 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Prevent horizontal scrolling on mobile */
 html,
 body {
   overflow-x: hidden;
   max-width: 100vw;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-/* Ensure all containers respect viewport width */
-.container {
-  max-width: 100%;
-}
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 220 25% 97%;
+    --foreground: 224 30% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 224 30% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 224 30% 9%;
+    --primary: 173 88% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 94%;
+    --secondary-foreground: 224 30% 12%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 222 10% 42%;
+    --accent: 220 20% 94%;
+    --accent-foreground: 224 30% 12%;
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 18% 89%;
+    --input: 222 18% 86%;
+    --ring: 173 88% 34%;
+    --radius: 0.75rem;
+
+    --sev-critical: 350 85% 52%;
+    --sev-high: 22 92% 50%;
+    --sev-medium: 40 95% 44%;
+    --sev-low: 205 85% 48%;
+    --sev-none: 220 10% 55%;
+
+    --glow: 173 88% 40%;
+    --grid-line: 222 30% 20% / 0.05;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 217.2 32.6% 17.5%;
-    --card-foreground: 210 40% 98%;
-    --popover: 217.2 32.6% 17.5%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 225 32% 4%;
+    --foreground: 220 20% 94%;
+    --card: 225 26% 7%;
+    --card-foreground: 220 20% 94%;
+    --popover: 225 26% 8%;
+    --popover-foreground: 220 20% 94%;
+    --primary: 170 82% 52%;
+    --primary-foreground: 225 40% 6%;
+    --secondary: 225 20% 12%;
+    --secondary-foreground: 220 20% 94%;
+    --muted: 225 20% 11%;
+    --muted-foreground: 222 12% 62%;
+    --accent: 225 20% 13%;
+    --accent-foreground: 220 20% 96%;
+    --destructive: 350 80% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 225 18% 14%;
+    --input: 225 18% 17%;
+    --ring: 170 82% 52%;
+
+    --sev-critical: 350 90% 62%;
+    --sev-high: 24 95% 58%;
+    --sev-medium: 43 96% 56%;
+    --sev-low: 205 90% 62%;
+    --sev-none: 220 10% 55%;
+
+    --glow: 170 82% 52%;
+    --grid-line: 220 40% 80% / 0.045;
   }
 }
 
@@ -69,7 +77,102 @@ body {
   * {
     @apply border-border;
   }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  /* Page background: fine grid that fades out, plus a soft glow at the top */
+  .page-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(60rem 30rem at 50% -10rem, hsl(var(--glow) / 0.13), transparent 70%),
+      radial-gradient(40rem 24rem at 90% 10%, hsl(var(--sev-critical) / 0.05), transparent 70%),
+      linear-gradient(hsl(var(--grid-line)) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--grid-line)) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    mask-image: linear-gradient(to bottom, black 0%, black 40%, transparent 95%);
+  }
+
+  .surface {
+    @apply rounded-xl border border-border bg-card/70 backdrop-blur-sm;
+  }
+
+  .surface-hover {
+    @apply transition-all duration-200 hover:border-primary/40 hover:bg-card;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, hsl(var(--foreground)) 20%, hsl(var(--primary)) 95%);
+  }
+
+  .skeleton {
+    @apply rounded-md;
+    background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--accent)) 50%, hsl(var(--muted)) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-muted px-1 font-mono text-[10px] text-muted-foreground;
+  }
+
+  .input {
+    @apply h-10 w-full rounded-lg border border-input bg-background/60 px-3 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  .font-mono, code, kbd, pre {
+    font-variant-ligatures: none;
   }
 }

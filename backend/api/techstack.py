@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import TechStack, TechStackMatch
+from ..services.osv_service import MAX_PACKAGES, OSVUnavailableError, check_packages
 from ..services.techstack_service import get_techstack_service
 
 logger = logging.getLogger(__name__)
@@ -238,6 +239,37 @@ async def match_tech_stack(
     packages = [p.model_dump() for p in request.packages]
     results = service.match_packages_stateless(db, packages)
     return _format_stateless_response(results)
+
+
+class TechStackCheckRequest(BaseModel):
+    """Package list for a version-aware check (nothing is stored)."""
+
+    packages: List[PackageInfo] = Field(..., max_length=MAX_PACKAGES)
+
+
+@router.post("/techstack/check")
+async def check_tech_stack(
+    request: TechStackCheckRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Version-aware vulnerability check for a package list.
+
+    Uses OSV.dev affected-version ranges, so only advisories that really
+    apply to the given version are returned, together with the version
+    that fixes them. Hits are enriched with OpenThreat's CVE data (CVSS,
+    CISA KEV exploitation status). Nothing about the stack is persisted.
+    """
+    if not request.packages:
+        raise HTTPException(status_code=400, detail="No packages given")
+    try:
+        return await check_packages(db, [p.model_dump() for p in request.packages])
+    except OSVUnavailableError as exc:
+        logger.error("OSV check failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="The vulnerability database (OSV.dev) is not reachable right now. Please try again in a minute.",
+        )
 
 
 @router.post("/techstack/scan", response_model=TechStackResponse)
